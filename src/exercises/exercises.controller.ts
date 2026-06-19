@@ -10,13 +10,6 @@ export class ExercisesController {
   @Get()
   async findAll(@Query() query: QueryExercisesDto) {
     const exercises = await this.exercisesService.findAll(query);
-    return ApiResponse.ok(
-      exercises.map((e) => ({
-        id: e.id,
-        name: e.name,
-        primaryMuscleGroup: e.primary_muscle_group,
-        secondaryMuscleGroups: e.secondary_muscle_groups,
-      })),
-    );
+    return ApiResponse.ok(exercises);
   }
 }

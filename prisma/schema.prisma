@@ -1,7 +1,8 @@
 generator kysely {
-  provider = "prisma-kysely"
-  output   = "../src/database"
-  fileName = "types.ts"
+  provider  = "prisma-kysely"
+  output    = "../src/database"
+  fileName  = "types.ts"
+  camelCase = "true"
 }
 
 datasource db {

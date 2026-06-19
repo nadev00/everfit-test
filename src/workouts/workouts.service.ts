@@ -48,26 +48,26 @@ export class WorkoutsService {
           .insertInto('workouts')
           .values({
             id: workoutId,
-            user_id: dto.userId,
-            exercise_id: exercise.id,
-            performed_at: dayjs(entry.date).toDate(),
-            created_at: dayjs().toDate(),
-            updated_at: dayjs().toDate(),
+            userId: dto.userId,
+            exerciseId: exercise.id,
+            performedAt: dayjs(entry.date).toDate(),
+            createdAt: dayjs().toDate(),
+            updatedAt: dayjs().toDate(),
           })
           .execute();
 
         const setValues = entry.sets.map((s, i) => ({
           id: crypto.randomUUID(),
-          workout_id: workoutId,
-          set_order: i + 1,
+          workoutId: workoutId,
+          setOrder: i + 1,
           reps: s.reps,
           weight: String(s.weight),
-          weight_unit: s.unit.toLowerCase(),
-          weight_kg: String(UnitConverter.toKg(s.weight, s.unit)),
-          created_at: dayjs().toDate(),
+          weightUnit: s.unit.toLowerCase(),
+          weightKg: String(UnitConverter.toKg(s.weight, s.unit)),
+          createdAt: dayjs().toDate(),
         }));
 
-        await trx.insertInto('workout_sets').values(setValues).execute();
+        await trx.insertInto('workoutSets').values(setValues).execute();
 
         results.push({
           id: workoutId,
@@ -86,16 +86,16 @@ export class WorkoutsService {
 
     let qb = this.db
       .selectFrom('workouts')
-      .innerJoin('exercises', 'exercises.id', 'workouts.exercise_id')
+      .innerJoin('exercises', 'exercises.id', 'workouts.exerciseId')
       .select([
         'workouts.id',
-        'workouts.user_id',
-        'workouts.performed_at',
-        'exercises.name as exercise_name',
-        'exercises.primary_muscle_group',
+        'workouts.userId',
+        'workouts.performedAt',
+        'exercises.name as exerciseName',
+        'exercises.primaryMuscleGroup',
       ])
-      .where('workouts.user_id', '=', query.userId)
-      .orderBy('workouts.performed_at', 'desc')
+      .where('workouts.userId', '=', query.userId)
+      .orderBy('workouts.performedAt', 'desc')
       .orderBy('workouts.id', 'desc')
       .limit(limit + 1);
 
@@ -105,7 +105,7 @@ export class WorkoutsService {
 
     if (query.startDate) {
       qb = qb.where(
-        'workouts.performed_at',
+        'workouts.performedAt',
         '>=',
         dayjs(query.startDate).toDate(),
       );
@@ -113,20 +113,20 @@ export class WorkoutsService {
 
     if (query.endDate) {
       const endDate = dayjs(query.endDate).add(1, 'day').toDate();
-      qb = qb.where('workouts.performed_at', '<', endDate);
+      qb = qb.where('workouts.performedAt', '<', endDate);
     }
 
     if (query.muscleGroup) {
-      qb = qb.where('exercises.primary_muscle_group', '=', query.muscleGroup);
+      qb = qb.where('exercises.primaryMuscleGroup', '=', query.muscleGroup);
     }
 
     if (query.cursor) {
       const decoded = CursorHelper.decode(query.cursor);
       qb = qb.where((eb) =>
         eb.or([
-          eb('workouts.performed_at', '<', decoded.performedAt),
+          eb('workouts.performedAt', '<', decoded.performedAt),
           eb.and([
-            eb('workouts.performed_at', '=', decoded.performedAt),
+            eb('workouts.performedAt', '=', decoded.performedAt),
             eb('workouts.id', '<', decoded.id),
           ]),
         ]),
@@ -142,16 +142,16 @@ export class WorkoutsService {
 
     if (workoutIds.length > 0) {
       const sets = await this.db
-        .selectFrom('workout_sets')
+        .selectFrom('workoutSets')
         .selectAll()
-        .where('workout_id', 'in', workoutIds)
-        .orderBy('set_order', 'asc')
+        .where('workoutId', 'in', workoutIds)
+        .orderBy('setOrder', 'asc')
         .execute();
 
       for (const s of sets) {
-        const existing = setsMap.get(s.workout_id) ?? [];
+        const existing = setsMap.get(s.workoutId) ?? [];
         existing.push(s);
-        setsMap.set(s.workout_id, existing);
+        setsMap.set(s.workoutId, existing);
       }
     }
 
@@ -159,16 +159,16 @@ export class WorkoutsService {
       const rawSets = setsMap.get(row.id) ?? [];
       return {
         id: row.id,
-        exerciseName: row.exercise_name,
-        muscleGroup: row.primary_muscle_group,
-        performedAt: row.performed_at,
+        exerciseName: row.exerciseName,
+        muscleGroup: row.primaryMuscleGroup,
+        performedAt: row.performedAt,
         sets: rawSets.map((s) => {
           const weight = query.unit
-            ? UnitConverter.fromKg(Number(s.weight_kg), query.unit)
+            ? UnitConverter.fromKg(Number(s.weightKg), query.unit)
             : Number(s.weight);
-          const unit = query.unit ?? s.weight_unit;
+          const unit = query.unit ?? s.weightUnit;
           return {
-            setOrder: s.set_order,
+            setOrder: s.setOrder,
             reps: s.reps,
             weight,
             unit,
@@ -179,7 +179,7 @@ export class WorkoutsService {
 
     const nextCursor = hasMore
       ? CursorHelper.encode(
-          dayjs(pageRows[pageRows.length - 1].performed_at).toDate(),
+          dayjs(pageRows[pageRows.length - 1].performedAt).toDate(),
           pageRows[pageRows.length - 1].id,
         )
       : null;

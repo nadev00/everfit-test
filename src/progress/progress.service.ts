@@ -58,35 +58,34 @@ export class ProgressService {
     const dateTruncExpr = `date_trunc('${truncUnit}', workouts.performed_at)`;
 
     const rows = (await this.db
-      .selectFrom('workout_sets')
-      .innerJoin('workouts', 'workouts.id', 'workout_sets.workout_id')
+      .selectFrom('workoutSets')
+      .innerJoin('workouts', 'workouts.id', 'workoutSets.workoutId')
       .select([
         sql.raw<Date>(dateTruncExpr).as('bucket'),
-        sql<string>`max(workout_sets.weight_kg)`.as('best_weight_kg'),
+        sql<string>`max(workout_sets.weight_kg)`.as('bestWeightKg'),
         sql<string>`sum(workout_sets.reps * workout_sets.weight_kg)`.as(
-          'total_volume_kg',
+          'totalVolumeKg',
         ),
-        sql<string>`count(*)`.as('set_count'),
+        sql<string>`count(*)`.as('setCount'),
       ])
-      .where('workouts.user_id', '=', query.userId)
-      .where('workouts.exercise_id', '=', exercise.id)
-      .where('workouts.performed_at', '>=', startDateObj)
-      .where('workouts.performed_at', '<', exclusiveEndDate)
+      .where('workouts.userId', '=', query.userId)
+      .where('workouts.exerciseId', '=', exercise.id)
+      .where('workouts.performedAt', '>=', startDateObj)
+      .where('workouts.performedAt', '<', exclusiveEndDate)
       .groupBy(sql.raw(dateTruncExpr))
       .orderBy('bucket', 'asc')
       .execute()) as RawDataPoint[];
 
     const dataPoints: DataPoint[] = rows.map((row) => ({
       date: dayjs(row.bucket).format('YYYY-MM-DD'),
-      bestWeight: +UnitConverter.fromKg(
-        Number(row.best_weight_kg),
-        unit,
-      ).toFixed(2),
+      bestWeight: +UnitConverter.fromKg(Number(row.bestWeightKg), unit).toFixed(
+        2,
+      ),
       totalVolume: +UnitConverter.fromKg(
-        Number(row.total_volume_kg),
+        Number(row.totalVolumeKg),
         unit,
       ).toFixed(2),
-      setCount: Number(row.set_count),
+      setCount: Number(row.setCount),
     }));
 
     const trend = this.computeTrend(dataPoints);

@@ -86,24 +86,24 @@ export class PersonalRecordsService {
     to?: Date,
   ): Promise<PRResult | null> {
     let qb = this.db
-      .selectFrom('workout_sets')
-      .innerJoin('workouts', 'workouts.id', 'workout_sets.workout_id')
+      .selectFrom('workoutSets')
+      .innerJoin('workouts', 'workouts.id', 'workoutSets.workoutId')
       .select([
-        'workout_sets.reps',
-        'workout_sets.weight_kg',
-        'workouts.performed_at',
+        'workoutSets.reps',
+        'workoutSets.weightKg',
+        'workouts.performedAt',
         sql<number>`workout_sets.reps * workout_sets.weight_kg`.as('volume'),
         sql<number>`workout_sets.weight_kg * (1 + workout_sets.reps / 30.0)`.as(
-          'estimated_1rm',
+          'estimated1rm',
         ),
       ])
-      .where('workouts.user_id', '=', userId)
-      .where('workouts.exercise_id', '=', exerciseId);
+      .where('workouts.userId', '=', userId)
+      .where('workouts.exerciseId', '=', exerciseId);
 
-    if (from) qb = qb.where('workouts.performed_at', '>=', from);
+    if (from) qb = qb.where('workouts.performedAt', '>=', from);
     if (to) {
       const endDate = dayjs(to).add(1, 'day').toDate();
-      qb = qb.where('workouts.performed_at', '<', endDate);
+      qb = qb.where('workouts.performedAt', '<', endDate);
     }
 
     const rows = await qb.execute();
@@ -115,10 +115,10 @@ export class PersonalRecordsService {
     let best1RM = rows[0];
 
     for (const row of rows) {
-      if (Number(row.weight_kg) > Number(heaviest.weight_kg)) heaviest = row;
+      if (Number(row.weightKg) > Number(heaviest.weightKg)) heaviest = row;
       if (Number(row.volume) > Number(highestVolume.volume))
         highestVolume = row;
-      if (Number(row.estimated_1rm) > Number(best1RM.estimated_1rm))
+      if (Number(row.estimated1rm) > Number(best1RM.estimated1rm))
         best1RM = row;
     }
 
@@ -138,21 +138,21 @@ export class PersonalRecordsService {
 
     return {
       heaviestSet: {
-        weight: convert(Number(prs.heaviest.weight_kg)),
+        weight: convert(Number(prs.heaviest.weightKg)),
         reps: prs.heaviest.reps,
-        achievedAt: prs.heaviest.performed_at,
+        achievedAt: prs.heaviest.performedAt,
       },
       highestVolume: {
-        weight: convert(Number(prs.highestVolume.weight_kg)),
+        weight: convert(Number(prs.highestVolume.weightKg)),
         reps: prs.highestVolume.reps,
         volume: +convert(Number(prs.highestVolume.volume)).toFixed(2),
-        achievedAt: prs.highestVolume.performed_at,
+        achievedAt: prs.highestVolume.performedAt,
       },
       bestEstimated1RM: {
-        weight: convert(Number(prs.best1RM.weight_kg)),
+        weight: convert(Number(prs.best1RM.weightKg)),
         reps: prs.best1RM.reps,
-        estimated1RM: +convert(Number(prs.best1RM.estimated_1rm)).toFixed(2),
-        achievedAt: prs.best1RM.performed_at,
+        estimated1RM: +convert(Number(prs.best1RM.estimated1rm)).toFixed(2),
+        achievedAt: prs.best1RM.performedAt,
       },
     };
   }

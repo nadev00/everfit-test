@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { KyselyModule } from 'nestjs-kysely';
-import { PostgresDialect } from 'kysely';
+import { CamelCasePlugin, PostgresDialect } from 'kysely';
 import { Pool } from 'pg';
 import { AppController } from './app.controller';
 import { ExercisesModule } from './exercises/exercises.module';
@@ -22,6 +22,7 @@ import { InsightsModule } from './insights/insights.module';
             connectionString: config.getOrThrow('DATABASE_URL'),
           }),
         }),
+        plugins: [new CamelCasePlugin()],
       }),
     }),
     ExercisesModule,

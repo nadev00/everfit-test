@@ -29,7 +29,7 @@ export interface ProgressResult {
 
 export interface RawDataPoint {
   bucket: Date;
-  best_weight_kg: string;
-  total_volume_kg: string;
-  set_count: string;
+  bestWeightKg: string;
+  totalVolumeKg: string;
+  setCount: string;
 }

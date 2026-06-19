@@ -16,15 +16,15 @@ export class TrainingFrequencyProvider implements InsightProvider {
       .selectFrom('workouts')
       .select(
         sql<string>`count(distinct date_trunc('day', performed_at))`.as(
-          'total_sessions',
+          'totalSessions',
         ),
       )
-      .where('user_id', '=', userId)
-      .where('performed_at', '>=', from)
-      .where('performed_at', '<', to)
+      .where('userId', '=', userId)
+      .where('performedAt', '>=', from)
+      .where('performedAt', '<', to)
       .executeTakeFirstOrThrow();
 
-    const totalSessions = Number(row.total_sessions);
+    const totalSessions = Number(row.totalSessions);
     const weeksInPeriod = +(dayjs(to).diff(dayjs(from), 'day') / 7).toFixed(2);
     const sessionsPerWeek =
       weeksInPeriod > 0 ? +(totalSessions / weeksInPeriod).toFixed(2) : 0;

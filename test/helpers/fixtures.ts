@@ -1,8 +1,8 @@
 import { Kysely } from 'kysely';
-import { Database } from '../../src/database/types';
+import { DB } from '../../src/database/types';
 
 export async function insertWorkout(
-  db: Kysely<Database>,
+  db: Kysely<DB>,
   data: {
     userId: string;
     exerciseId: string;
@@ -20,27 +20,27 @@ export async function insertWorkout(
     .insertInto('workouts')
     .values({
       id: workoutId,
-      user_id: data.userId,
-      exercise_id: data.exerciseId,
-      performed_at: data.performedAt,
-      created_at: new Date(),
-      updated_at: new Date(),
+      userId: data.userId,
+      exerciseId: data.exerciseId,
+      performedAt: data.performedAt,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     })
     .execute();
 
   for (let i = 0; i < data.sets.length; i++) {
     const s = data.sets[i];
     await db
-      .insertInto('workout_sets')
+      .insertInto('workoutSets')
       .values({
         id: crypto.randomUUID(),
-        workout_id: workoutId,
-        set_order: i + 1,
+        workoutId: workoutId,
+        setOrder: i + 1,
         reps: s.reps,
         weight: String(s.weight),
-        weight_unit: s.weightUnit,
-        weight_kg: String(s.weightKg),
-        created_at: new Date(),
+        weightUnit: s.weightUnit,
+        weightKg: String(s.weightKg),
+        createdAt: new Date(),
       })
       .execute();
   }
@@ -49,7 +49,7 @@ export async function insertWorkout(
 }
 
 export async function getExerciseIdByName(
-  db: Kysely<Database>,
+  db: Kysely<DB>,
   name: string,
 ): Promise<string> {
   const row = await db

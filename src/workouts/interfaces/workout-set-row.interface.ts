@@ -1,10 +1,10 @@
 export interface WorkoutSetRow {
   id: string;
-  workout_id: string;
-  set_order: number;
+  workoutId: string;
+  setOrder: number;
   reps: number;
   weight: string;
-  weight_unit: string;
-  weight_kg: string;
-  created_at: Date;
+  weightUnit: string;
+  weightKg: string;
+  createdAt: Date;
 }

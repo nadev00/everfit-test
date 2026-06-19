@@ -1,9 +1,9 @@
 export interface PRRow {
   reps: number;
-  weight_kg: string;
-  performed_at: Date;
+  weightKg: string;
+  performedAt: Date;
   volume: number;
-  estimated_1rm: number;
+  estimated1rm: number;
 }
 
 export interface PRResult {
