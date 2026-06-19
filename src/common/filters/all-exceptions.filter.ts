@@ -6,6 +6,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Response } from 'express';
+import dayjs from 'dayjs';
 import { AppException } from '../exceptions/app.exception';
 
 interface ErrorResponseBody {
@@ -60,7 +61,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       statusCode: status,
       error: HttpStatus[status]?.replace(/_/g, ' ') || 'Error',
       message,
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     };
     if (code) body.code = code;
     if (details) body.details = details;

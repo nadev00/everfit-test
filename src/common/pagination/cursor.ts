@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { AppErrors } from '../exceptions/app.exception';
 
 interface CursorPayload {
@@ -8,7 +9,7 @@ interface CursorPayload {
 export class CursorHelper {
   static encode(performedAt: Date, id: string): string {
     const payload = JSON.stringify({
-      p: performedAt.toISOString(),
+      p: dayjs(performedAt).toISOString(),
       i: id,
     });
     return Buffer.from(payload).toString('base64url');
@@ -21,7 +22,7 @@ export class CursorHelper {
       ) as CursorPayload;
       if (!payload.p || !payload.i) throw AppErrors.invalidCursor();
       return {
-        performedAt: new Date(payload.p),
+        performedAt: dayjs(payload.p).toDate(),
         id: payload.i,
       };
     } catch (e) {

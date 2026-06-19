@@ -1,51 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { Kysely, sql } from 'kysely';
+import dayjs from 'dayjs';
 import { Database } from '../database/types';
 import { ExercisesService } from '../exercises/exercises.service';
 import { UnitConverter } from '../common/units/unit-converter';
 import { AppErrors } from '../common/exceptions/app.exception';
 import { WeightUnit } from '../common/constants';
 import { QueryPrsDto } from './dto/query-prs.dto';
-
-interface PRRow {
-  reps: number;
-  weight_kg: string;
-  performed_at: Date;
-  volume: number;
-  estimated_1rm: number;
-}
-
-interface PRResult {
-  heaviest: PRRow;
-  highestVolume: PRRow;
-  best1RM: PRRow;
-}
-
-interface FormattedPRs {
-  heaviestSet: {
-    weight: number;
-    reps: number;
-    achievedAt: Date;
-  } | null;
-  highestVolume: {
-    weight: number;
-    reps: number;
-    volume: number;
-    achievedAt: Date;
-  } | null;
-  bestEstimated1RM: {
-    weight: number;
-    reps: number;
-    estimated1RM: number;
-    achievedAt: Date;
-  } | null;
-}
-
-export interface PeriodPRs extends FormattedPRs {
-  from: string;
-  to: string;
-}
+import { PRResult, FormattedPRs, PeriodPRs } from './interfaces';
 
 @Injectable()
 export class PersonalRecordsService {
@@ -72,30 +35,26 @@ export class PersonalRecordsService {
       const currentPRs = await this.computePRs(
         query.userId,
         exercise.id,
-        new Date(query.currentFrom),
-        new Date(query.currentTo),
+        dayjs(query.currentFrom).toDate(),
+        dayjs(query.currentTo).toDate(),
       );
 
       let previousFrom = query.previousFrom
-        ? new Date(query.previousFrom)
+        ? dayjs(query.previousFrom)
         : undefined;
-      let previousTo = query.previousTo
-        ? new Date(query.previousTo)
-        : undefined;
+      let previousTo = query.previousTo ? dayjs(query.previousTo) : undefined;
 
       if (!previousFrom || !previousTo) {
-        const currentMs =
-          new Date(query.currentTo).getTime() -
-          new Date(query.currentFrom).getTime();
-        previousTo = new Date(query.currentFrom);
-        previousFrom = new Date(previousTo.getTime() - currentMs);
+        const currentMs = dayjs(query.currentTo).diff(dayjs(query.currentFrom));
+        previousTo = dayjs(query.currentFrom);
+        previousFrom = previousTo.subtract(currentMs, 'millisecond');
       }
 
       const previousPRs = await this.computePRs(
         query.userId,
         exercise.id,
-        previousFrom,
-        previousTo,
+        previousFrom.toDate(),
+        previousTo.toDate(),
       );
 
       comparison = {
@@ -105,8 +64,8 @@ export class PersonalRecordsService {
           ...this.formatPRs(currentPRs, unit),
         },
         previousPeriod: {
-          from: previousFrom.toISOString().split('T')[0],
-          to: previousTo.toISOString().split('T')[0],
+          from: previousFrom.format('YYYY-MM-DD'),
+          to: previousTo.format('YYYY-MM-DD'),
           ...this.formatPRs(previousPRs, unit),
         },
       };
@@ -143,8 +102,7 @@ export class PersonalRecordsService {
 
     if (from) qb = qb.where('workouts.performed_at', '>=', from);
     if (to) {
-      const endDate = new Date(to);
-      endDate.setDate(endDate.getDate() + 1);
+      const endDate = dayjs(to).add(1, 'day').toDate();
       qb = qb.where('workouts.performed_at', '<', endDate);
     }
 

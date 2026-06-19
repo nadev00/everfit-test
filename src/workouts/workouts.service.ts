@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { Kysely } from 'kysely';
+import dayjs from 'dayjs';
 import { Database } from '../database/types';
 import { ExercisesService } from '../exercises/exercises.service';
 import { UnitConverter } from '../common/units/unit-converter';
@@ -9,17 +10,7 @@ import { CreateWorkoutDto } from './dto/create-workout.dto';
 import { CursorHelper } from '../common/pagination/cursor';
 import { QueryWorkoutsDto } from './dto/query-workouts.dto';
 import { PAGINATION } from '../common/constants';
-
-interface WorkoutSetRow {
-  id: string;
-  workout_id: string;
-  set_order: number;
-  reps: number;
-  weight: string;
-  weight_unit: string;
-  weight_kg: string;
-  created_at: Date;
-}
+import { WorkoutSetRow } from './interfaces';
 
 @Injectable()
 export class WorkoutsService {
@@ -59,9 +50,9 @@ export class WorkoutsService {
             id: workoutId,
             user_id: dto.userId,
             exercise_id: exercise.id,
-            performed_at: new Date(entry.date),
-            created_at: new Date(),
-            updated_at: new Date(),
+            performed_at: dayjs(entry.date).toDate(),
+            created_at: dayjs().toDate(),
+            updated_at: dayjs().toDate(),
           })
           .execute();
 
@@ -73,7 +64,7 @@ export class WorkoutsService {
           weight: String(s.weight),
           weight_unit: s.unit.toLowerCase(),
           weight_kg: String(UnitConverter.toKg(s.weight, s.unit)),
-          created_at: new Date(),
+          created_at: dayjs().toDate(),
         }));
 
         await trx.insertInto('workout_sets').values(setValues).execute();
@@ -113,12 +104,15 @@ export class WorkoutsService {
     }
 
     if (query.startDate) {
-      qb = qb.where('workouts.performed_at', '>=', new Date(query.startDate));
+      qb = qb.where(
+        'workouts.performed_at',
+        '>=',
+        dayjs(query.startDate).toDate(),
+      );
     }
 
     if (query.endDate) {
-      const endDate = new Date(query.endDate);
-      endDate.setDate(endDate.getDate() + 1);
+      const endDate = dayjs(query.endDate).add(1, 'day').toDate();
       qb = qb.where('workouts.performed_at', '<', endDate);
     }
 
@@ -185,7 +179,7 @@ export class WorkoutsService {
 
     const nextCursor = hasMore
       ? CursorHelper.encode(
-          new Date(pageRows[pageRows.length - 1].performed_at),
+          dayjs(pageRows[pageRows.length - 1].performed_at).toDate(),
           pageRows[pageRows.length - 1].id,
         )
       : null;
