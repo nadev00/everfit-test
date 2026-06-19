@@ -7,6 +7,7 @@ import { AppController } from './app.controller';
 import { ExercisesModule } from './exercises/exercises.module';
 import { WorkoutsModule } from './workouts/workouts.module';
 import { PersonalRecordsModule } from './personal-records/personal-records.module';
+import { ProgressModule } from './progress/progress.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { PersonalRecordsModule } from './personal-records/personal-records.modul
     ExercisesModule,
     WorkoutsModule,
     PersonalRecordsModule,
+    ProgressModule,
   ],
   controllers: [AppController],
 })
