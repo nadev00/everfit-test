@@ -12,7 +12,7 @@ export interface ProgressTrend {
   volumeChangePercent: number;
 }
 
-export interface ProgressPeriod {
+export interface ProgressDateRange {
   from: string;
   to: string;
 }
@@ -21,7 +21,7 @@ export interface ProgressResult {
   exerciseName: string;
   unit: string;
   aggregation: string;
-  period: ProgressPeriod;
+  period: ProgressDateRange;
   dataPoints: DataPoint[];
   trend: ProgressTrend | null;
   message: string | null;

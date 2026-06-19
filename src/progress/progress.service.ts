@@ -6,26 +6,20 @@ import { Database } from '../database/types';
 import { ExercisesService } from '../exercises/exercises.service';
 import { UnitConverter } from '../common/units/unit-converter';
 import { AppErrors } from '../common/exceptions/app.exception';
-import { WeightUnit } from '../common/constants';
 import {
-  QueryProgressDto,
+  WeightUnit,
   ProgressPeriod,
   ProgressAggregation,
-} from './dto/query-progress.dto';
+  PERIOD_MONTHS,
+  INSUFFICIENT_DATA_MESSAGE,
+} from '../common/constants';
+import { QueryProgressDto } from './dto/query-progress.dto';
 import {
   DataPoint,
   ProgressTrend,
   ProgressResult,
   RawDataPoint,
 } from './interfaces';
-
-const PERIOD_MONTHS: Record<ProgressPeriod, number> = {
-  [ProgressPeriod.ONE_MONTH]: 1,
-  [ProgressPeriod.THREE_MONTHS]: 3,
-  [ProgressPeriod.SIX_MONTHS]: 6,
-};
-
-const INSUFFICIENT_DATA_MESSAGE = 'Insufficient data for trend analysis';
 
 @Injectable()
 export class ProgressService {

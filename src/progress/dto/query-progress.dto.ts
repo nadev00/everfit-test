@@ -4,21 +4,12 @@ import {
   IsUUID,
   IsDateString,
   IsEnum,
-  IsIn,
 } from 'class-validator';
-import { WeightUnit } from '../../common/constants';
-
-export enum ProgressPeriod {
-  ONE_MONTH = '1M',
-  THREE_MONTHS = '3M',
-  SIX_MONTHS = '6M',
-}
-
-export enum ProgressAggregation {
-  DAILY = 'daily',
-  WEEKLY = 'weekly',
-  MONTHLY = 'monthly',
-}
+import {
+  WeightUnit,
+  ProgressPeriod,
+  ProgressAggregation,
+} from '../../common/constants';
 
 export class QueryProgressDto {
   @IsUUID()
@@ -28,11 +19,7 @@ export class QueryProgressDto {
   exerciseName: string;
 
   @IsOptional()
-  @IsIn([
-    ProgressPeriod.ONE_MONTH,
-    ProgressPeriod.THREE_MONTHS,
-    ProgressPeriod.SIX_MONTHS,
-  ])
+  @IsEnum(ProgressPeriod)
   period?: ProgressPeriod = ProgressPeriod.THREE_MONTHS;
 
   @IsOptional()
@@ -44,11 +31,7 @@ export class QueryProgressDto {
   endDate?: string;
 
   @IsOptional()
-  @IsIn([
-    ProgressAggregation.DAILY,
-    ProgressAggregation.WEEKLY,
-    ProgressAggregation.MONTHLY,
-  ])
+  @IsEnum(ProgressAggregation)
   aggregation?: ProgressAggregation = ProgressAggregation.DAILY;
 
   @IsOptional()

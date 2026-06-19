@@ -1,7 +1,7 @@
 export type {
   DataPoint,
   ProgressTrend,
-  ProgressPeriod,
+  ProgressDateRange,
   ProgressResult,
   RawDataPoint,
 } from './progress.interface';
