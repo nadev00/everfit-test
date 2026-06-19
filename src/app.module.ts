@@ -6,6 +6,7 @@ import { Pool } from 'pg';
 import { AppController } from './app.controller';
 import { ExercisesModule } from './exercises/exercises.module';
 import { WorkoutsModule } from './workouts/workouts.module';
+import { PersonalRecordsModule } from './personal-records/personal-records.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { WorkoutsModule } from './workouts/workouts.module';
     }),
     ExercisesModule,
     WorkoutsModule,
+    PersonalRecordsModule,
   ],
   controllers: [AppController],
 })
