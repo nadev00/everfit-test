@@ -35,5 +35,3 @@ export type DB = {
   workout_sets: WorkoutSet;
   workouts: Workout;
 };
-
-export type Database = DB;

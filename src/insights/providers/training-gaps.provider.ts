@@ -2,14 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { Kysely } from 'kysely';
 import dayjs from '../../common/lib/dayjs';
-import { Database } from '../../database/types';
+import { DB } from '../../database/types';
 import { InsightProvider, InsightResult } from '../interfaces';
 
 @Injectable()
 export class TrainingGapsProvider implements InsightProvider {
   readonly type = 'training_gaps';
 
-  constructor(@InjectKysely() private readonly db: Kysely<Database>) {}
+  constructor(@InjectKysely() private readonly db: Kysely<DB>) {}
 
   async generate(
     userId: string,
@@ -25,9 +25,9 @@ export class TrainingGapsProvider implements InsightProvider {
       .selectFrom('workouts')
       .innerJoin('exercises', 'exercises.id', 'workouts.exercise_id')
       .select([
-        'exercises.id as exerciseId',
-        'exercises.name as exerciseName',
-        this.db.fn.count('workouts.id').as('trainCount'),
+        'exercises.id as exercise_id',
+        'exercises.name as exercise_name',
+        this.db.fn.count('workouts.id').as('train_count'),
       ])
       .where('workouts.user_id', '=', userId)
       .where('workouts.performed_at', '>=', lookbackStart)
@@ -40,41 +40,39 @@ export class TrainingGapsProvider implements InsightProvider {
       return { type: this.type, data: { gaps: [] } };
     }
 
-    // Last performed date for each frequent exercise
     const lastPerformedRows = await this.db
       .selectFrom('workouts')
       .select([
         'exercise_id',
-        this.db.fn.max('performed_at').as('lastPerformed'),
+        this.db.fn.max('performed_at').as('last_performed'),
       ])
       .where('user_id', '=', userId)
       .where(
         'exercise_id',
         'in',
-        frequentExercises.map((e) => e.exerciseId),
+        frequentExercises.map((e) => e.exercise_id),
       )
       .groupBy('exercise_id')
       .execute();
 
     const lastPerformedMap = new Map(
-      lastPerformedRows.map((r) => [r.exercise_id, r.lastPerformed]),
+      lastPerformedRows.map((r) => [r.exercise_id, r.last_performed]),
     );
 
     const gaps = [];
     for (const exercise of frequentExercises) {
-      const lastPerformed = lastPerformedMap.get(exercise.exerciseId);
+      const lastPerformed = lastPerformedMap.get(exercise.exercise_id);
       if (!lastPerformed) continue;
 
-      // Not trained in last 2 weeks
       if (dayjs(lastPerformed).isBefore(recentCutoff)) {
         const daysSince = periodEnd.diff(dayjs(lastPerformed), 'day');
-        const trainCount = Number(exercise.trainCount);
+        const trainCount = Number(exercise.train_count);
         const weeksInWindow = 4;
         const sessionsPerWeek = Math.round(trainCount / weeksInWindow);
         const previousFrequency = `${sessionsPerWeek}x/week`;
 
         gaps.push({
-          exerciseName: exercise.exerciseName,
+          exerciseName: exercise.exercise_name,
           lastPerformed: dayjs(lastPerformed).format('YYYY-MM-DD'),
           daysSince,
           previousFrequency,

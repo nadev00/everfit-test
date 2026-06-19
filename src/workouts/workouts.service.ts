@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { Kysely } from 'kysely';
 import dayjs from '../common/lib/dayjs';
-import { Database } from '../database/types';
+import { DB } from '../database/types';
 import { ExercisesService } from '../exercises/exercises.service';
 import { UnitConverter } from '../common/units/unit-converter';
 import { AppErrors } from '../common/exceptions/app.exception';
@@ -15,7 +15,7 @@ import { WorkoutSetRow } from './interfaces';
 @Injectable()
 export class WorkoutsService {
   constructor(
-    @InjectKysely() private readonly db: Kysely<Database>,
+    @InjectKysely() private readonly db: Kysely<DB>,
     private readonly exercisesService: ExercisesService,
   ) {}
 

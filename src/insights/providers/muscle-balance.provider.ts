@@ -1,20 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { Kysely, sql } from 'kysely';
-import { Database } from '../../database/types';
+import { DB } from '../../database/types';
 import { InsightProvider, InsightResult } from '../interfaces';
 import { IMBALANCE_THRESHOLD } from '../../common/constants';
 
 interface MuscleRow {
-  muscleGroup: string;
-  totalVolume: string;
+  muscle_group: string;
+  total_volume: string;
 }
 
 @Injectable()
 export class MuscleBalanceProvider implements InsightProvider {
   readonly type = 'muscle_group_balance';
 
-  constructor(@InjectKysely() private readonly db: Kysely<Database>) {}
+  constructor(@InjectKysely() private readonly db: Kysely<DB>) {}
 
   async generate(userId: string, from: Date, to: Date): Promise<InsightResult> {
     const rows = (await this.db
@@ -22,9 +22,9 @@ export class MuscleBalanceProvider implements InsightProvider {
       .innerJoin('workouts', 'workouts.id', 'workout_sets.workout_id')
       .innerJoin('exercises', 'exercises.id', 'workouts.exercise_id')
       .select([
-        'exercises.primary_muscle_group as muscleGroup',
+        'exercises.primary_muscle_group as muscle_group',
         sql<string>`sum(workout_sets.reps * workout_sets.weight_kg)`.as(
-          'totalVolume',
+          'total_volume',
         ),
       ])
       .where('workouts.user_id', '=', userId)
@@ -32,17 +32,17 @@ export class MuscleBalanceProvider implements InsightProvider {
       .where('workouts.performed_at', '<', to)
       .where('exercises.primary_muscle_group', 'is not', null)
       .groupBy('exercises.primary_muscle_group')
-      .orderBy('totalVolume', 'desc')
+      .orderBy('total_volume', 'desc')
       .execute()) as MuscleRow[];
 
-    const grandTotal = rows.reduce((sum, r) => sum + Number(r.totalVolume), 0);
+    const grandTotal = rows.reduce((sum, r) => sum + Number(r.total_volume), 0);
 
     const distribution = rows.map((r) => ({
-      muscleGroup: r.muscleGroup,
-      totalVolume: Number(r.totalVolume),
+      muscleGroup: r.muscle_group,
+      totalVolume: Number(r.total_volume),
       percentage:
         grandTotal > 0
-          ? +((Number(r.totalVolume) / grandTotal) * 100).toFixed(1)
+          ? +((Number(r.total_volume) / grandTotal) * 100).toFixed(1)
           : 0,
     }));
 

@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { Kysely } from 'kysely';
-import { Database } from '../database/types';
+import { DB } from '../database/types';
 import { QueryExercisesDto } from './dto/query-exercises.dto';
 
 @Injectable()
 export class ExercisesService {
-  constructor(@InjectKysely() private readonly db: Kysely<Database>) {}
+  constructor(@InjectKysely() private readonly db: Kysely<DB>) {}
 
   async findAll(query: QueryExercisesDto) {
     let qb = this.db
