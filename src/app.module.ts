@@ -5,6 +5,7 @@ import { PostgresDialect } from 'kysely';
 import { Pool } from 'pg';
 import { AppController } from './app.controller';
 import { ExercisesModule } from './exercises/exercises.module';
+import { WorkoutsModule } from './workouts/workouts.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { ExercisesModule } from './exercises/exercises.module';
       }),
     }),
     ExercisesModule,
+    WorkoutsModule,
   ],
   controllers: [AppController],
 })
