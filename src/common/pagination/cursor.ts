@@ -1,4 +1,10 @@
-// src/common/pagination/cursor.ts
+import { AppErrors } from '../exceptions/app.exception';
+
+interface CursorPayload {
+  p: string;
+  i: string;
+}
+
 export class CursorHelper {
   static encode(performedAt: Date, id: string): string {
     const payload = JSON.stringify({
@@ -12,14 +18,15 @@ export class CursorHelper {
     try {
       const payload = JSON.parse(
         Buffer.from(cursor, 'base64url').toString(),
-      );
-      if (!payload.p || !payload.i) throw new Error();
+      ) as CursorPayload;
+      if (!payload.p || !payload.i) throw AppErrors.invalidCursor();
       return {
         performedAt: new Date(payload.p),
         id: payload.i,
       };
-    } catch {
-      throw new Error('Invalid cursor');
+    } catch (e) {
+      if (e instanceof Error && e.message === 'Invalid cursor') throw e;
+      throw AppErrors.invalidCursor();
     }
   }
 }

@@ -11,12 +11,7 @@ export class ExercisesService {
   async findAll(query: QueryExercisesDto) {
     let qb = this.db
       .selectFrom('exercises')
-      .select([
-        'id',
-        'name',
-        'primary_muscle_group',
-        'secondary_muscle_groups',
-      ])
+      .select(['id', 'name', 'primary_muscle_group', 'secondary_muscle_groups'])
       .orderBy('name', 'asc');
 
     if (query.search) {

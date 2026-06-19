@@ -1,4 +1,5 @@
-// src/common/units/unit-converter.ts
+import { AppErrors } from '../exceptions/app.exception';
+
 interface UnitDefinition {
   toKg: number;
   label: string;
@@ -13,9 +14,7 @@ export class UnitConverter {
   static toKg(value: number, unit: string): number {
     const def = WEIGHT_UNITS[unit.toLowerCase()];
     if (!def) {
-      throw new Error(
-        `Invalid unit '${unit}'. Supported: ${UnitConverter.supportedUnits().join(', ')}`,
-      );
+      throw AppErrors.invalidUnit(unit, UnitConverter.supportedUnits());
     }
     return value * def.toKg;
   }
@@ -23,9 +22,7 @@ export class UnitConverter {
   static fromKg(valueKg: number, targetUnit: string): number {
     const def = WEIGHT_UNITS[targetUnit.toLowerCase()];
     if (!def) {
-      throw new Error(
-        `Invalid unit '${targetUnit}'. Supported: ${UnitConverter.supportedUnits().join(', ')}`,
-      );
+      throw AppErrors.invalidUnit(targetUnit, UnitConverter.supportedUnits());
     }
     return valueKg / def.toKg;
   }

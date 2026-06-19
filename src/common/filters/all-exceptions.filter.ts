@@ -6,6 +6,21 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Response } from 'express';
+import { AppException } from '../exceptions/app.exception';
+
+interface ErrorResponseBody {
+  statusCode: number;
+  error: string;
+  message: string;
+  timestamp: string;
+  code?: string;
+  details?: Array<{ message: string }>;
+}
+
+interface HttpExceptionResponse {
+  message?: string | string[];
+  details?: Array<{ message: string }>;
+}
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -15,30 +30,41 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Internal server error';
-    let details: any = undefined;
+    let code: string | undefined;
+    let details: Array<{ message: string }> | undefined;
 
-    if (exception instanceof HttpException) {
+    if (exception instanceof AppException) {
+      status = exception.getStatus();
+      code = exception.code;
+      const res = exception.getResponse() as HttpExceptionResponse;
+      message =
+        (typeof res.message === 'string' && res.message) || exception.message;
+    } else if (exception instanceof HttpException) {
       status = exception.getStatus();
       const res = exception.getResponse();
       if (typeof res === 'object' && res !== null) {
-        const obj = res as any;
-        message = obj.message || exception.message;
-        details = obj.details;
-        if (Array.isArray(message)) {
-          details = message.map((m: string) => ({ message: m }));
+        const obj = res as HttpExceptionResponse;
+        if (Array.isArray(obj.message)) {
+          details = obj.message.map((m: string) => ({ message: m }));
           message = 'Validation failed';
+        } else {
+          message = obj.message || exception.message;
         }
+        if (obj.details) details = obj.details;
       } else {
         message = String(res);
       }
     }
 
-    response.status(status).json({
+    const body: ErrorResponseBody = {
       statusCode: status,
       error: HttpStatus[status]?.replace(/_/g, ' ') || 'Error',
       message,
-      details,
       timestamp: new Date().toISOString(),
-    });
+    };
+    if (code) body.code = code;
+    if (details) body.details = details;
+
+    response.status(status).json(body);
   }
 }
