@@ -5,8 +5,6 @@ services:
       POSTGRES_USER: everfit
       POSTGRES_PASSWORD: everfit_dev
       POSTGRES_DB: everfit_workout
-    ports:
-      - '5433:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -14,6 +12,17 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: postgresql://everfit:everfit_dev@db:5432/everfit_workout
+      PORT: '3000'
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:
