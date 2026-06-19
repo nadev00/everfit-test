@@ -1,0 +1,51 @@
+generator kysely {
+  provider = "prisma-kysely"
+  output   = "../src/database"
+  fileName = "types.ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Exercise {
+  id                    String    @id @default(uuid()) @db.Uuid
+  name                  String    @unique @db.VarChar(255)
+  primaryMuscleGroup    String?   @map("primary_muscle_group") @db.VarChar(100)
+  secondaryMuscleGroups String[]  @map("secondary_muscle_groups")
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  workouts              Workout[]
+
+  @@map("exercises")
+}
+
+model Workout {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String       @map("user_id") @db.Uuid
+  exerciseId  String       @map("exercise_id") @db.Uuid
+  performedAt DateTime     @map("performed_at") @db.Timestamptz
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @default(now()) @map("updated_at") @db.Timestamptz
+  exercise    Exercise     @relation(fields: [exerciseId], references: [id])
+  sets        WorkoutSet[]
+
+  @@index([userId, performedAt(sort: Desc)], map: "idx_workouts_user_performed")
+  @@index([userId, exerciseId], map: "idx_workouts_user_exercise")
+  @@map("workouts")
+}
+
+model WorkoutSet {
+  id         String   @id @default(uuid()) @db.Uuid
+  workoutId  String   @map("workout_id") @db.Uuid
+  setOrder   Int      @map("set_order") @db.SmallInt
+  reps       Int
+  weight     Decimal  @db.Decimal(10, 2)
+  weightUnit String   @map("weight_unit") @db.VarChar(10)
+  weightKg   Decimal  @map("weight_kg") @db.Decimal(10, 2)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  workout    Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+
+  @@index([workoutId], map: "idx_sets_workout")
+  @@index([workoutId, weightKg(sort: Desc)], map: "idx_sets_weight_kg")
+  @@map("workout_sets")
+}
