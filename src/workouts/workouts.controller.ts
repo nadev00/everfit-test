@@ -1,6 +1,16 @@
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  HttpCode,
+  HttpStatus,
+  Query,
+} from '@nestjs/common';
 import { WorkoutsService } from './workouts.service';
 import { CreateWorkoutDto } from './dto/create-workout.dto';
+import { QueryWorkoutsDto } from './dto/query-workouts.dto';
+import { PaginatedResponse } from '../common/dto/paginated-response.dto';
 
 @Controller('workouts')
 export class WorkoutsController {
@@ -14,5 +24,11 @@ export class WorkoutsController {
       data: results,
       message: `${results.length} workout ${results.length === 1 ? 'entry' : 'entries'} logged successfully`,
     };
+  }
+
+  @Get()
+  async findAll(@Query() query: QueryWorkoutsDto) {
+    const result = await this.workoutsService.findAll(query);
+    return new PaginatedResponse(result.data, result.nextCursor, result.limit);
   }
 }
