@@ -30,3 +30,6 @@ export enum ProgressAggregation {
 }
 
 export const INSUFFICIENT_DATA_MESSAGE = 'Insufficient data for trend analysis';
+
+export const IMBALANCE_THRESHOLD = 1.5;
+export const INSIGHTS_TOP_LIMIT = 10;
