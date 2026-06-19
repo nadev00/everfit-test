@@ -15,23 +15,30 @@ export class WorkoutsService {
   ) {}
 
   async create(dto: CreateWorkoutDto) {
-    const results: Array<{
-      id: string;
-      exerciseName: string;
-      date: string;
-      setsCount: number;
-    }> = [];
+    const exerciseMap = new Map<string, { id: string; name: string }>();
+    for (const entry of dto.entries) {
+      if (exerciseMap.has(entry.exerciseName.toLowerCase())) continue;
+      const exercise = await this.exercisesService.findByName(
+        entry.exerciseName,
+      );
+      if (!exercise) {
+        throw AppErrors.exerciseNotFound(entry.exerciseName);
+      }
+      exerciseMap.set(entry.exerciseName.toLowerCase(), exercise);
+    }
 
-    await this.db.transaction().execute(async (trx) => {
+    return this.db.transaction().execute(async (trx) => {
+      const results: Array<{
+        id: string;
+        exerciseName: string;
+        date: string;
+        setsCount: number;
+      }> = [];
+
       for (const entry of dto.entries) {
-        const exercise = await this.exercisesService.findByName(
-          entry.exerciseName,
-        );
-        if (!exercise) {
-          throw AppErrors.exerciseNotFound(entry.exerciseName);
-        }
-
+        const exercise = exerciseMap.get(entry.exerciseName.toLowerCase())!;
         const workoutId = crypto.randomUUID();
+
         await trx
           .insertInto('workouts')
           .values({
@@ -44,24 +51,18 @@ export class WorkoutsService {
           })
           .execute();
 
-        for (let i = 0; i < entry.sets.length; i++) {
-          const s = entry.sets[i];
-          const weightKg = UnitConverter.toKg(s.weight, s.unit);
+        const setValues = entry.sets.map((s, i) => ({
+          id: crypto.randomUUID(),
+          workout_id: workoutId,
+          set_order: i + 1,
+          reps: s.reps,
+          weight: String(s.weight),
+          weight_unit: s.unit.toLowerCase(),
+          weight_kg: String(UnitConverter.toKg(s.weight, s.unit)),
+          created_at: new Date(),
+        }));
 
-          await trx
-            .insertInto('workout_sets')
-            .values({
-              id: crypto.randomUUID(),
-              workout_id: workoutId,
-              set_order: i + 1,
-              reps: s.reps,
-              weight: String(s.weight),
-              weight_unit: s.unit.toLowerCase(),
-              weight_kg: String(weightKg),
-              created_at: new Date(),
-            })
-            .execute();
-        }
+        await trx.insertInto('workout_sets').values(setValues).execute();
 
         results.push({
           id: workoutId,
@@ -70,8 +71,8 @@ export class WorkoutsService {
           setsCount: entry.sets.length,
         });
       }
-    });
 
-    return results;
+      return results;
+    });
   }
 }
