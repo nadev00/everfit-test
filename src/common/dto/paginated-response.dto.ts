@@ -1,16 +1,16 @@
-// src/common/dto/paginated-response.dto.ts
+import { ApiResponse } from './api-response.dto';
+
 export class PaginationMeta {
   nextCursor: string | null;
   hasMore: boolean;
   limit: number;
 }
 
-export class PaginatedResponse<T> {
-  data: T[];
-  pagination: PaginationMeta;
+export class PaginatedResponse<T> extends ApiResponse<T[]> {
+  readonly pagination: PaginationMeta;
 
   constructor(data: T[], nextCursor: string | null, limit: number) {
-    this.data = data;
+    super(data);
     this.pagination = {
       nextCursor,
       hasMore: nextCursor !== null,
