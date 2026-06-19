@@ -1,4 +1,4 @@
-import dayjs from 'dayjs';
+import dayjs from '../lib/dayjs';
 import { AppErrors } from '../exceptions/app.exception';
 
 interface CursorPayload {

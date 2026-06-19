@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { Kysely } from 'kysely';
-import dayjs from 'dayjs';
+import dayjs from '../common/lib/dayjs';
 import { Database } from '../database/types';
 import { ExercisesService } from '../exercises/exercises.service';
 import { UnitConverter } from '../common/units/unit-converter';

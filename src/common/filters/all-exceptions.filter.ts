@@ -6,7 +6,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Response } from 'express';
-import dayjs from 'dayjs';
+import dayjs from '../lib/dayjs';
 import { AppException } from '../exceptions/app.exception';
 
 interface ErrorResponseBody {
