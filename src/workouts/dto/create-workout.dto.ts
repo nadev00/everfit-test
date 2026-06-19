@@ -2,7 +2,7 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsDateString,
-  IsIn,
+  IsEnum,
   IsNumber,
   IsString,
   IsUUID,
@@ -10,6 +10,7 @@ import {
   ArrayMinSize,
   ValidateNested,
 } from 'class-validator';
+import { WeightUnit } from '../../common/constants';
 
 export class SetDto {
   @IsNumber()
@@ -20,9 +21,8 @@ export class SetDto {
   @Min(0)
   weight: number;
 
-  @IsString()
-  @IsIn(['kg', 'lb'], { message: "unit must be 'kg' or 'lb'" })
-  unit: string;
+  @IsEnum(WeightUnit)
+  unit: WeightUnit;
 }
 
 export class WorkoutEntryDto {

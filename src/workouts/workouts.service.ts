@@ -8,6 +8,7 @@ import { AppErrors } from '../common/exceptions/app.exception';
 import { CreateWorkoutDto } from './dto/create-workout.dto';
 import { CursorHelper } from '../common/pagination/cursor';
 import { QueryWorkoutsDto } from './dto/query-workouts.dto';
+import { PAGINATION } from '../common/constants';
 
 interface WorkoutSetRow {
   id: string;
@@ -90,7 +91,7 @@ export class WorkoutsService {
   }
 
   async findAll(query: QueryWorkoutsDto) {
-    const limit = query.limit ?? 20;
+    const limit = query.limit ?? PAGINATION.DEFAULT_LIMIT;
 
     let qb = this.db
       .selectFrom('workouts')

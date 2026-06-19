@@ -1,13 +1,15 @@
+import { Type } from 'class-transformer';
 import {
   IsOptional,
   IsString,
   IsUUID,
   IsDateString,
-  IsIn,
+  IsEnum,
   IsInt,
   Min,
   Max,
 } from 'class-validator';
+import { WeightUnit, PAGINATION } from '../../common/constants';
 
 export class QueryWorkoutsDto {
   @IsUUID()
@@ -30,8 +32,8 @@ export class QueryWorkoutsDto {
   muscleGroup?: string;
 
   @IsOptional()
-  @IsIn(['kg', 'lb'])
-  unit?: string;
+  @IsEnum(WeightUnit)
+  unit?: WeightUnit;
 
   @IsOptional()
   @IsString()
@@ -39,7 +41,8 @@ export class QueryWorkoutsDto {
 
   @IsOptional()
   @IsInt()
-  @Min(1)
-  @Max(100)
-  limit?: number = 20;
+  @Min(PAGINATION.MIN_LIMIT)
+  @Max(PAGINATION.MAX_LIMIT)
+  @Type(() => Number)
+  limit?: number = PAGINATION.DEFAULT_LIMIT;
 }

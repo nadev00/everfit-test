@@ -1,4 +1,5 @@
 import { AppErrors } from '../exceptions/app.exception';
+import { WeightUnit } from '../constants';
 
 interface UnitDefinition {
   toKg: number;
@@ -6,8 +7,8 @@ interface UnitDefinition {
 }
 
 const WEIGHT_UNITS: Record<string, UnitDefinition> = {
-  kg: { toKg: 1, label: 'Kilograms' },
-  lb: { toKg: 0.453592, label: 'Pounds' },
+  [WeightUnit.KG]: { toKg: 1, label: 'Kilograms' },
+  [WeightUnit.LB]: { toKg: 0.453592, label: 'Pounds' },
 };
 
 export class UnitConverter {
