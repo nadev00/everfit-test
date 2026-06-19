@@ -4,6 +4,7 @@ import { KyselyModule } from 'nestjs-kysely';
 import { PostgresDialect } from 'kysely';
 import { Pool } from 'pg';
 import { AppController } from './app.controller';
+import { ExercisesModule } from './exercises/exercises.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AppController } from './app.controller';
         }),
       }),
     }),
+    ExercisesModule,
   ],
   controllers: [AppController],
 })
