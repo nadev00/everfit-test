@@ -40,7 +40,7 @@ describe('POST /api/v1/workouts (e2e)', () => {
   });
 
   it('logs a single workout entry', async () => {
-    const res = await request(app.getHttpServer())
+    const res = await request(app.getHttpServer() as object)
       .post('/api/v1/workouts')
       .send({
         userId: TEST_USER_ID,
@@ -65,7 +65,7 @@ describe('POST /api/v1/workouts (e2e)', () => {
   });
 
   it('logs bulk workout entries', async () => {
-    const res = await request(app.getHttpServer())
+    const res = await request(app.getHttpServer() as object)
       .post('/api/v1/workouts')
       .send({
         userId: TEST_USER_ID,
@@ -90,7 +90,7 @@ describe('POST /api/v1/workouts (e2e)', () => {
   });
 
   it('rejects unknown exercise', async () => {
-    const res = await request(app.getHttpServer())
+    const res = await request(app.getHttpServer() as object)
       .post('/api/v1/workouts')
       .send({
         userId: TEST_USER_ID,
@@ -114,7 +114,7 @@ describe('POST /api/v1/workouts (e2e)', () => {
       details?: Array<{ message: string }>;
     }
 
-    const res = await request(app.getHttpServer())
+    const res = await request(app.getHttpServer() as object)
       .post('/api/v1/workouts')
       .send({
         userId: TEST_USER_ID,
@@ -137,7 +137,7 @@ describe('POST /api/v1/workouts (e2e)', () => {
   });
 
   it('rejects negative weight', async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as object)
       .post('/api/v1/workouts')
       .send({
         userId: TEST_USER_ID,
@@ -153,7 +153,7 @@ describe('POST /api/v1/workouts (e2e)', () => {
   });
 
   it('rejects empty sets array', async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as object)
       .post('/api/v1/workouts')
       .send({
         userId: TEST_USER_ID,
@@ -169,7 +169,7 @@ describe('POST /api/v1/workouts (e2e)', () => {
   });
 
   it('rejects zero reps', async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as object)
       .post('/api/v1/workouts')
       .send({
         userId: TEST_USER_ID,
